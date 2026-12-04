@@ -117,23 +117,6 @@
   .gender-btn:hover{border-color:var(--accent-dim);}
   .gender-btn.active{background:var(--accent);color:#06241a;border-color:var(--accent);}
 
-  #refreshBtn{
-    margin-top:16px;
-    background:var(--panel-2);
-    color:var(--accent-2);
-    border:1px solid var(--border);
-    border-radius:999px;
-    padding:9px 20px;
-    font-size:13px;
-    font-weight:700;
-    cursor:pointer;
-    display:inline-flex;align-items:center;gap:7px;
-    transition:background .15s, transform .1s, border-color .15s;
-  }
-  #refreshBtn:hover{background:var(--panel-3);border-color:var(--accent-dim);transform:translateY(-1px);}
-  #refreshBtn:active{transform:translateY(0);}
-  #refreshBtn:disabled{opacity:.55;cursor:default;transform:none;}
-
   #status{color:var(--text-dim);font-size:14px;text-align:center;padding:36px 0;}
   #status.error{color:var(--red);}
 
@@ -376,7 +359,6 @@
     <h1>Tapiolan Honka — In-Game Coach Dashboard</h1>
     <p>In-game decision support: pick the live or just-finished game, refresh during a timeout or quarter break</p>
     <p id="updatedAt" style="margin-top:8px;font-size:12px;"></p>
-    <button id="refreshBtn" type="button">🔄 Refresh data</button>
   </header>
 
   <div class="picker">
@@ -578,19 +560,6 @@ selectEl.addEventListener('change', () => {
   renderGame(g);
 });
 
-const refreshBtn = document.getElementById('refreshBtn');
-if(refreshBtn){
-  refreshBtn.title = 'Reloads the data.json file published with this page. The underlying basket.fi data only updates when you ask Claude to refresh it in chat.';
-  refreshBtn.addEventListener('click', async () => {
-    refreshBtn.disabled = true;
-    const original = refreshBtn.textContent;
-    refreshBtn.textContent = '⏳ Refreshing…';
-    const isNew = await loadGames(true);
-    refreshBtn.textContent = isNew ? '✅ New data loaded' : '✅ Already up to date';
-    setTimeout(() => { refreshBtn.textContent = original; refreshBtn.disabled = false; }, 2000);
-  });
-}
-
 function periodCells(game){
   if(!game.periods) return '';
   return game.periods.map((pair, i) => `<span>Q${i+1}: ${pair[0]}–${pair[1]}</span>`).join('');
@@ -726,7 +695,7 @@ function renderGame(game){
         <div class="meta-row">${fmtDate(game.time)} · ${game.arena || ''} ${game.city ? '('+game.city+')' : ''}</div>
         <div class="meta-row" style="margin-top:10px;">
           ${started
-            ? 'The game may have started, but the stats service has not confirmed the box score yet. Press "Refresh data" during a break, or ask me to pull the latest numbers from basket.fi — analytics and signals will appear here once the first period stats are available.'
+            ? 'The game may have started, but the stats service has not confirmed the box score yet. Ask Claude to pull the latest numbers from basket.fi — analytics and signals will appear here once the first period stats are available.'
             : 'This game has not been played yet — analytics and coaching signals will appear here once the game has started and data is available.'}
         </div>
       </div>`;
